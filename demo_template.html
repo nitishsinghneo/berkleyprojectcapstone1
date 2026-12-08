@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaky test review planner</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #152b2a; background: #f3f7f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(1120px, 100% - 40px); margin: 48px auto; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.045em; }
+  h2 { font-size: 1.15rem; margin: 0 0 16px; }
+  p { max-width: 75ch; margin: 0 0 22px; }
+  .controls, .columns { display: grid; gap: 16px; }
+  .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 24px 0 16px; }
+  .columns { grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); align-items: start; }
+  .panel, label { background: white; border: 1px solid #d2dfd8; border-radius: 10px; padding: 16px; }
+  label { display: grid; gap: 6px; font-weight: 650; }
+  select { min-width: 0; width: 100%; padding: 8px; color: inherit; background: #f8faf9; border: 1px solid #a4b8ac; border-radius: 5px; font: inherit; }
+  :focus-visible { outline: 3px solid #007f6b; outline-offset: 3px; }
+  .chart-row { display: grid; gap: 5px; margin-bottom: 14px; }
+  .chart-label { display: flex; justify-content: space-between; gap: 10px; font-size: .91rem; }
+  meter { width: 100%; height: 12px; appearance: none; border: 0; background: #e5efea; }
+  meter::-webkit-meter-bar { background: #e5efea; border: 0; border-radius: 4px; }
+  meter::-webkit-meter-optimum-value { background: #28725d; border-radius: 4px; }
+  meter::-moz-meter-bar { background: #28725d; border-radius: 4px; }
+  .muted { color: #40584f; font-size: .9rem; margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+  td, th { border-bottom: 1px solid #e3ebe5; padding: 8px 6px; vertical-align: top; }
+  td:nth-child(2) { overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+  td:last-child, th:last-child { white-space: nowrap; }
+  @media (max-width: 740px) { main { margin: 24px auto; } .controls, .columns { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Flaky test review planner</h1>
+  <p>Explore how many historically flaky tests each strategy surfaces within a fixed review budget. Every model was trained on other projects before ranking tests in the selected project.</p>
+  <div class="controls">
+    <label>Held-out project <select id="project"></select></label>
+    <label>Review budget <select id="budget"><option>25</option><option selected>50</option><option>100</option></select></label>
+    <label>Shortlist strategy <select id="strategy"></select></label>
+  </div>
+  <div class="columns">
+    <section class="panel">
+      <h2>Known flaky tests surfaced</h2>
+      <div id="comparison"></div>
+      <p class="muted">Random selection shows the expected count. Other counts are observed within the ranked shortlist.</p>
+    </section>
+    <section class="panel">
+      <h2>Review shortlist</h2>
+      <p id="status" aria-live="polite"></p>
+      <table>
+        <thead><tr><th scope="col">Rank</th><th scope="col">Test</th><th scope="col">Historical label</th></tr></thead>
+        <tbody id="shortlist"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data">{{PROJECT_DATA}}</script>
+<script>
+  const {strategies, projects} = JSON.parse(document.querySelector("#data").textContent);
+  const project = document.querySelector("#project");
+  const budget = document.querySelector("#budget");
+  const strategy = document.querySelector("#strategy");
+  const comparison = document.querySelector("#comparison");
+  const shortlist = document.querySelector("#shortlist");
+  for (const name of Object.keys(projects)) project.add(new Option(name));
+  for (const name of strategies) strategy.add(new Option(name));
+  project.value = "logback";
+  strategy.value = "Random forest";
+
+  function render() {
+    const {tests, rankings} = projects[project.value];
+    const reviews = Math.min(Number(budget.value), tests.length);
+    const positives = tests.reduce((count, test) => count + test[1], 0);
+    const counts = strategies.map(name => [
+      name, rankings[name].slice(0, reviews).reduce((count, index) => count + tests[index][1], 0)
+    ]);
+    counts.push(["Random selection", reviews * positives / tests.length]);
+    const maxCount = Math.max(1, ...counts.map(([, count]) => count));
+    comparison.replaceChildren();
+    for (const [name, count] of counts) {
+      const row = document.createElement("div");
+      row.className = "chart-row";
+      const label = document.createElement("div");
+      label.className = "chart-label";
+      const title = document.createElement("span");
+      title.textContent = name;
+      const value = document.createElement("strong");
+      value.textContent = name === "Random selection" ? count.toFixed(1) : count;
+      label.append(title, value);
+      const bar = document.createElement("meter");
+      bar.max = maxCount;
+      bar.value = count;
+      bar.setAttribute("aria-label", name);
+      row.append(label, bar);
+      comparison.append(row);
+    }
+
+    document.querySelector("#status").textContent =
+      `Showing ${reviews} of ${tests.length.toLocaleString()} tests. ${positives} are labeled flaky in this project.`;
+    shortlist.replaceChildren();
+    rankings[strategy.value].slice(0, reviews).forEach((index, rank) => {
+      const [name, flaky] = tests[index];
+      const row = shortlist.insertRow();
+      for (const value of [rank + 1, name, flaky ? "Flaky" : "No flake observed"]) {
+        row.insertCell().textContent = value;
+      }
+    });
+  }
+
+  for (const control of [project, budget, strategy]) control.addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>
