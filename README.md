@@ -1,14 +1,44 @@
-# Which 50 flaky Java tests should we investigate first?
+# Which 50 Java tests should we investigate first?
 
-When an automated test fails and then passes on the same code, someone still has to decide whether to investigate it. My Module 16 question was whether a model trained on other Java projects could help a release team find more known flaky tests in its first 50 reviews than starting with the longest-running tests.
+A test that fails and then passes on the same code still leaves someone with a decision. Is it worth investigating before the release? I wanted to know whether a model trained on other Java projects could help a team pick the first 50 tests to look at.
 
-Across 24 held-out projects, the runtime rule found 229 known flaky tests at that review budget. Logistic regression found 202, and random selection was expected to find about 105. Logistic regression did better in 7 projects, tied in 11, and did worse in 6.
+**Start with the longest-running tests.** In this study, that rule found more known flaky tests than any of the models I tried, at each of the three review limits. At 50 reviews per project, it put **229** known flaky tests on the list. The best tuned model put **211** on the list, and random selection would be expected to find about **105**.
 
-The [Module 20.1 write-up](assignment-20-1/README.md) covers the data checks, plots, and first model. The [EDA notebook](assignment-20-1/flaky-test-eda.ipynb) contains the executed analysis. The [model comparison notebook](analysis.ipynb) also compares the tree, forest, and test-name features.
+## What I looked at
 
-## Run locally
+I used 22,236 tests from 24 open-source Java projects. In repeated runs, the researchers tagged 811 tests as flaky. Rates varied widely across projects. Tests labeled flaky also had much longer recorded runtimes overall, which gave me a simple rule worth testing. [FlakeFlagger study and data](https://github.com/AlshammariA/FlakeFlagger)
 
-Use Python 3.11 or 3.12. From this project folder:
+For each round, I set one project aside. I used the other 23 to tune the models, then ranked the tests in the project I’d held out. I repeated that for all 24 projects. Every approach had the same review limit, so the comparison answers a practical question: how many known flaky tests would we put in front of the team for the same number of reviews?
+
+## Results
+
+| How I ordered the review list | Known flaky tests found in 1,200 reviews | Found per 100 reviews |
+| --- | ---: | ---: |
+| Longest-running tests first | **229** | **19.1** |
+| Logistic regression with test names | 211 | 17.6 |
+| Logistic regression with numeric measurements | 196 | 16.3 |
+| Random forest | 183 | 15.3 |
+| Decision tree | 123 | 10.3 |
+| Random selection (expected) | 104.5 | 8.7 |
+
+The same runtime rule led at 25 and 100 reviews per project. At 50, adding words from test names helped the tuned logistic regression find 15 more known flaky tests than its numeric-only version. That was also 9 more than the original Module 20 model, which found 202. The random forest was better at ordering the full list on average, but fewer known flaky tests made it into its first 50. For this decision, the first 50 matter most.
+
+The strongest model did better than the runtime rule on 7 projects, tied on 8, and did worse on 9. Resampling the 24 projects gave a rough range from about 3 fewer to 1 more known flaky test per project. The result is enough to choose a starting rule for a pilot. The size of the gap on a new codebase is still uncertain.
+
+## What I’d do next
+
+- **Use the runtime rule to start a manual review queue.** Build the list from runtime measurements the team already has, then investigate from the top. A place on the list is a prompt to look more closely.
+- **Track what the team confirms and how long it takes.** Over several releases, record the review time and how many tests reproduce an intermittent failure. This study measured what made the shortlist in historical data. The pilot would measure whether the list actually saves engineering time.
+- **Revisit the model if the runtime rule struggles on your codebase.** Compare both lists at the same review limit. Keep the model only if it finds enough extra flaky tests to justify collecting and maintaining the additional inputs.
+
+## Notebooks
+
+1. [Data checks and first model](assignment-20-1/flaky-test-eda.ipynb) covers class balance, missing values, runtime outliers, and the Module 20 baseline.
+2. [Final model comparison](final-analysis.ipynb) covers the grid search, held-out results, project-by-project differences, and which measurements the numeric model used.
+
+## Reproduce the results
+
+Use Python 3.11 or 3.12. From the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -18,29 +48,8 @@ mkdir -p data
 curl -fL \
   https://raw.githubusercontent.com/AlshammariA/FlakeFlagger/main/flakiness-predicter/result/processed_data.csv \
   -o data/processed_data.csv
-python evaluate.py
-python build_demo.py
+python final_evaluation.py
+jupyter lab
 ```
 
-Open `results/demo.html` in a browser. It is self-contained and works offline. Open `analysis.ipynb` in JupyterLab to inspect the charts and results. The notebook reads the files from `evaluate.py`, so rerun the evaluation first if the dataset or model configuration changes.
-
-## Dataset and methods
-
-The input is the public [FlakeFlagger processed research CSV](https://github.com/AlshammariA/FlakeFlagger/blob/main/flakiness-predicter/result/processed_data.csv). The [study repository](https://github.com/AlshammariA/FlakeFlagger) describes the rerun experiment. The setup command downloads the source file into `data/`. The evaluation records its SHA-256 in `results/dataset.json`.
-
-- One row represents one test. The label indicates whether the source study observed flaky behavior. A negative label means no flakiness was observed under the study's protocol.
-- I trained on 23 projects and scored the remaining one, then repeated that for every project. The inputs include runtime, test structure, and coverage. I used project IDs to split the data and test IDs to break score ties.
-- I fixed the model settings for this pass. To check whether test names help, I compared logistic regression on the numeric inputs with the same model using numeric inputs and words from the test names.
-- I compared review budgets of 25, 50, and 100 tests per project, or the full project if it had fewer tests. For random selection, I multiplied the review count by that project's observed flake rate. Average precision and recall use projects with at least one known flaky test. The counts of tests found include every project.
-- Paired bootstrap ranges describe variation across the observed projects. The sample contains 24 historical Java projects. Findings on these projects do not establish time saved in production.
-
-## Outputs
-
-| Path | Contents |
-| --- | --- |
-| `results/summary.csv` | Aggregate yield and ranking metrics by strategy and budget |
-| `results/project_metrics.csv` | Results for every strategy, review budget, and held-out project |
-| `results/paired_comparison.csv` | Paired gains against the runtime rule and the text-feature comparison |
-| `results/feature_importance.csv` | Held-out permutation importance for the numeric logistic model |
-| `results/held_out_scores.csv` | One scored row per test with its historical label |
-| `results/demo.html` | Interactive project, strategy, and budget picker |
+Open `final-analysis.ipynb` and run all cells. The final evaluation writes its result tables to `results/final/`. The earlier [Module 20.1 submission](assignment-20-1/) and [untuned model comparison](analysis.ipynb) show how the work developed.

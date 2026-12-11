@@ -1,0 +1,16 @@
+budget,strategy,comparator,projects_better,projects_tied,projects_worse,mean_gain_per_project,bootstrap_low,bootstrap_high
+25,Logistic regression,Longest-running first,5,9,10,-1.1666666666666667,-2.8333333333333335,0.20833333333333334
+25,Decision tree,Longest-running first,2,9,13,-2.75,-4.834375,-1.0416666666666667
+25,Random forest,Longest-running first,4,10,10,-1.6666666666666667,-3.4166666666666665,-0.25
+25,Logistic regression + test names,Longest-running first,5,9,10,-0.5,-1.9166666666666667,0.9583333333333334
+25,Logistic regression + test names,Logistic regression,7,13,4,0.6666666666666666,-0.125,1.7083333333333333
+50,Logistic regression,Longest-running first,6,10,8,-1.375,-4.041666666666667,0.7916666666666666
+50,Decision tree,Longest-running first,3,10,11,-4.416666666666667,-8.75,-0.8333333333333334
+50,Random forest,Longest-running first,6,8,10,-1.9166666666666667,-5.375,0.8333333333333334
+50,Logistic regression + test names,Longest-running first,7,8,9,-0.75,-2.9583333333333335,1.3333333333333333
+50,Logistic regression + test names,Logistic regression,5,12,7,0.625,-0.25,1.7083333333333333
+100,Logistic regression,Longest-running first,6,10,8,-3.0416666666666665,-7.542708333333334,0.041666666666666664
+100,Decision tree,Longest-running first,4,9,11,-6.5,-14.417708333333332,-0.625
+100,Random forest,Longest-running first,8,8,8,-1.2083333333333333,-4.375,1.0
+100,Logistic regression + test names,Longest-running first,5,9,10,-1.9166666666666667,-5.416666666666667,0.9583333333333334
+100,Logistic regression + test names,Logistic regression,7,14,3,1.125,0.041666666666666664,2.6666666666666665

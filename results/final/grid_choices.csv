@@ -1,0 +1,97 @@
+project,strategy,candidates,selected_parameters,mean_inner_fold_found
+achilles,Logistic regression,4,"{""logisticregression__C"": 0.01}",65.66666666666667
+achilles,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 5, ""decisiontreeclassifier__min_samples_leaf"": 40}",62.666666666666664
+achilles,Random forest,4,"{""randomforestclassifier__max_depth"": 12, ""randomforestclassifier__min_samples_leaf"": 15}",66.0
+achilles,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",66.0
+activiti,Logistic regression,4,"{""logisticregression__C"": 1}",67.66666666666667
+activiti,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 15}",68.66666666666667
+activiti,Random forest,4,"{""randomforestclassifier__max_depth"": 12, ""randomforestclassifier__min_samples_leaf"": 15}",64.66666666666667
+activiti,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",73.33333333333333
+alluxio,Logistic regression,4,"{""logisticregression__C"": 1}",62.666666666666664
+alluxio,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 40}",47.333333333333336
+alluxio,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",45.666666666666664
+alluxio,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",58.666666666666664
+ambari,Logistic regression,4,"{""logisticregression__C"": 10}",63.666666666666664
+ambari,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",48.0
+ambari,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",53.333333333333336
+ambari,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",65.0
+assertj-core,Logistic regression,4,"{""logisticregression__C"": 0.01}",70.0
+assertj-core,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",53.666666666666664
+assertj-core,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",66.33333333333333
+assertj-core,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",75.0
+commons-exec,Logistic regression,4,"{""logisticregression__C"": 0.1}",70.33333333333333
+commons-exec,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",60.0
+commons-exec,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",62.0
+commons-exec,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",72.0
+elastic-job-lite,Logistic regression,4,"{""logisticregression__C"": 1}",73.0
+elastic-job-lite,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",59.333333333333336
+elastic-job-lite,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",61.333333333333336
+elastic-job-lite,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",70.66666666666667
+handlebars.java,Logistic regression,4,"{""logisticregression__C"": 10}",69.33333333333333
+handlebars.java,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",67.66666666666667
+handlebars.java,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",67.33333333333333
+handlebars.java,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",72.33333333333333
+hbase,Logistic regression,4,"{""logisticregression__C"": 0.01}",53.666666666666664
+hbase,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 40}",49.333333333333336
+hbase,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",52.333333333333336
+hbase,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",58.333333333333336
+hector,Logistic regression,4,"{""logisticregression__C"": 1}",69.33333333333333
+hector,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 40}",55.0
+hector,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",60.0
+hector,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",69.33333333333333
+http-request,Logistic regression,4,"{""logisticregression__C"": 0.1}",71.66666666666667
+http-request,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",67.66666666666667
+http-request,Random forest,4,"{""randomforestclassifier__max_depth"": 12, ""randomforestclassifier__min_samples_leaf"": 15}",62.0
+http-request,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",74.33333333333333
+httpcore,Logistic regression,4,"{""logisticregression__C"": 0.01}",64.0
+httpcore,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 5, ""decisiontreeclassifier__min_samples_leaf"": 40}",65.33333333333333
+httpcore,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",60.333333333333336
+httpcore,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",67.33333333333333
+incubator-dubbo,Logistic regression,4,"{""logisticregression__C"": 0.01}",64.66666666666667
+incubator-dubbo,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 5, ""decisiontreeclassifier__min_samples_leaf"": 15}",48.666666666666664
+incubator-dubbo,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",61.333333333333336
+incubator-dubbo,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",63.0
+java-websocket,Logistic regression,4,"{""logisticregression__C"": 1}",69.66666666666667
+java-websocket,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 40}",60.666666666666664
+java-websocket,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",64.33333333333333
+java-websocket,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",72.66666666666667
+jimfs,Logistic regression,4,"{""logisticregression__C"": 0.1}",65.66666666666667
+jimfs,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 5, ""decisiontreeclassifier__min_samples_leaf"": 40}",54.333333333333336
+jimfs,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",64.0
+jimfs,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",65.66666666666667
+logback,Logistic regression,4,"{""logisticregression__C"": 0.01}",53.0
+logback,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 15}",54.666666666666664
+logback,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",67.33333333333333
+logback,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",58.333333333333336
+ninja,Logistic regression,4,"{""logisticregression__C"": 0.1}",74.0
+ninja,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",54.666666666666664
+ninja,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",60.666666666666664
+ninja,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",82.0
+okhttp,Logistic regression,4,"{""logisticregression__C"": 0.1}",67.66666666666667
+okhttp,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 40}",47.333333333333336
+okhttp,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",60.666666666666664
+okhttp,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",67.0
+orbit,Logistic regression,4,"{""logisticregression__C"": 0.1}",68.66666666666667
+orbit,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",60.0
+orbit,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",58.0
+orbit,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",70.33333333333333
+spring-boot,Logistic regression,4,"{""logisticregression__C"": 0.01}",55.0
+spring-boot,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 15}",51.666666666666664
+spring-boot,Random forest,4,"{""randomforestclassifier__max_depth"": 12, ""randomforestclassifier__min_samples_leaf"": 15}",52.333333333333336
+spring-boot,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",60.0
+undertow,Logistic regression,4,"{""logisticregression__C"": 1}",70.0
+undertow,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 8, ""decisiontreeclassifier__min_samples_leaf"": 15}",68.0
+undertow,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 3}",61.0
+undertow,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",73.66666666666667
+wildfly,Logistic regression,4,"{""logisticregression__C"": 0.01}",66.0
+wildfly,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 40}",55.666666666666664
+wildfly,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",70.66666666666667
+wildfly,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",68.66666666666667
+wro4j,Logistic regression,4,"{""logisticregression__C"": 0.01}",59.666666666666664
+wro4j,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 15}",53.0
+wro4j,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",61.333333333333336
+wro4j,Logistic regression + test names,4,"{""logisticregression__C"": 0.01}",64.33333333333333
+zxing,Logistic regression,4,"{""logisticregression__C"": 0.1}",77.0
+zxing,Decision tree,6,"{""decisiontreeclassifier__max_depth"": 3, ""decisiontreeclassifier__min_samples_leaf"": 15}",55.333333333333336
+zxing,Random forest,4,"{""randomforestclassifier__max_depth"": 6, ""randomforestclassifier__min_samples_leaf"": 15}",65.0
+zxing,Logistic regression + test names,4,"{""logisticregression__C"": 0.1}",81.33333333333333
