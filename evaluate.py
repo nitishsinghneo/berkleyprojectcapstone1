@@ -110,6 +110,10 @@ def score_held_out_projects(data):
     return pd.concat(scores, ignore_index=True), pd.DataFrame(importances)
 
 
+def rank_tests(tests, strategy):
+    return tests.sort_values([strategy, "test_name"], ascending=[False, True])
+
+
 def evaluate_budgets(scores):
     rows = []
     for project, tests in scores.groupby("project", sort=True):
@@ -118,7 +122,7 @@ def evaluate_budgets(scores):
             if strategy == RANDOM:
                 ranking, average_precision = None, None
             else:
-                ranking = tests.sort_values([strategy, "test_name"], ascending=[False, True])
+                ranking = rank_tests(tests, strategy)
                 average_precision = (
                     average_precision_score(tests["flaky"], tests[strategy].fillna(-1))
                     if positives else None

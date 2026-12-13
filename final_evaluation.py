@@ -11,11 +11,12 @@ from sklearn.model_selection import GridSearchCV, GroupKFold, LeaveOneGroupOut
 
 from evaluate import (
     NUMERIC, RANKING_NAMES, ROOT, RUNTIME, build_models, evaluate_budgets,
-    load_dataset, paired_comparison, summarize,
+    load_dataset, paired_comparison, rank_tests, summarize,
 )
 
 BUDGET = 50
 INNER_SPLITS = 3
+TEXT_MODEL = "Logistic regression + test names"
 GRIDS = {
     "Logistic regression": {"logisticregression__C": [0.01, 0.1, 1, 10]},
     "Decision tree": {
@@ -26,7 +27,7 @@ GRIDS = {
         "randomforestclassifier__max_depth": [6, 12],
         "randomforestclassifier__min_samples_leaf": [3, 15],
     },
-    "Logistic regression + test names": {"logisticregression__C": [0.01, 0.1, 1, 10]},
+    TEXT_MODEL: {"logisticregression__C": [0.01, 0.1, 1, 10]},
 }
 
 
@@ -80,6 +81,26 @@ def score_projects(data):
     return pd.concat(scores, ignore_index=True), pd.DataFrame(choices), pd.DataFrame(importances)
 
 
+def compare_shortlists(scores):
+    """Partition the two equally sized review lists within each project."""
+    rows = []
+    for project, tests in scores.groupby("project", sort=True):
+        runtime_list = rank_tests(tests, RUNTIME).head(BUDGET).set_index("test_name")["flaky"]
+        model_list = rank_tests(tests, TEXT_MODEL).head(BUDGET).set_index("test_name")["flaky"]
+        shared = runtime_list.index.intersection(model_list.index)
+        buckets = {
+            "Both lists": runtime_list.loc[shared],
+            "Runtime list only": runtime_list.drop(shared),
+            "Model list only": model_list.drop(shared),
+        }
+        rows.extend(
+            {"project": project, "group": group, "tests": len(labels),
+             "known_flaky": int(labels.sum())}
+            for group, labels in buckets.items()
+        )
+    return pd.DataFrame(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "data/processed_data.csv")
@@ -96,6 +117,7 @@ def main():
     outputs = {
         "summary": summary, "project_metrics": metrics, "paired_comparison": paired_comparison(metrics),
         "grid_choices": choices, "feature_importance": importances,
+        "shortlist_overlap": compare_shortlists(scores),
     }
     for name, table in outputs.items():
         table.to_csv(args.results / f"{name}.csv", index=False)
