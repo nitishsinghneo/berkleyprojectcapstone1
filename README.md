@@ -1,67 +1,52 @@
-# Which 50 Java tests should we investigate first?
+# Module 20.1 — Prioritizing flaky Java tests
 
-When a failed test passes on a rerun of the same code, the build can go green and the team still has a problem. Someone has to decide whether to spend time investigating it. I wanted to see which tests a release team should look at first if it has room for only 50 reviews.
+**Initial report and exploratory data analysis**
 
-**I’d start with the longest-running tests.** Across 24 Java projects, that rule put 229 tests with a history of intermittent failures on the review list. The best model I tried put 211 on the list. Picking at random would be expected to put about 105 on the list.
+## Research question
 
-## Notebooks
+If a team can investigate only 50 tests before a release, can a model trained on other Java projects find more known flaky tests than starting with the longest-running ones?
 
-1. [Data checks and first model](assignment-20-1/flaky-test-eda.ipynb)
-2. [Final model comparison and project-by-project results](final-analysis.ipynb)
+A failed test that passes on a rerun can still take time to investigate. I picked 50 as a fixed limit so I could compare the approaches on a decision a release team actually has to make: which tests go on the list?
 
-## Data and what the model returns
+## Data
 
-I used 22,236 tests from 24 open-source Java projects in the FlakeFlagger study. The researchers ran the tests repeatedly and labeled 811 flaky after observing both passing and failing results. I used one study so the projects would share a labeling protocol. The data includes execution time, assertion counts, coverage, and test names. [FlakeFlagger study and data](https://github.com/AlshammariA/FlakeFlagger)
+I used the [FlakeFlagger CSV](https://github.com/AlshammariA/FlakeFlagger/blob/main/flakiness-predicter/result/processed_data.csv), which has one row per test. It covers 22,236 tests from 24 Java projects and includes runtime, assertions, and code coverage. The study team used repeated runs to label flaky tests. A zero in the label column means they saw no flake in those runs. [Study methods](https://github.com/AlshammariA/FlakeFlagger)
 
-![Runtime distributions for known flaky tests and other tests](results/final/runtime-by-label.png)
+## How I ran the comparison
 
-The chart uses a log scale so short and long tests are both visible. The median recorded runtime was 0.905 for known flaky tests and 0.033 for tests with no observed flake. That gave me a simple rule to compare with the models.
+I checked that each project and test pair was unique, removed the CSV’s exported row index, and counted missing values. I plotted runtime on a log scale because a few long tests stretch the raw scale. I used the upper Tukey fence to flag unusually long tests and kept them in the analysis. A test that runs for a long time is still a test the team may want to investigate.
 
-This is supervised classification. The model learns from the study’s labels and gives each test a score. I sort by that score to build the review list.
+For the first model, I used class-weighted logistic regression. I trained on 23 projects and ranked the tests in the one I’d held out, then repeated that for every project. In each round, I used only the training projects to calculate the medians for filling missing values and to scale the inputs. I also added flags for missing values so the model could distinguish a filled value from a recorded one.
 
-## How I prepared the data and compared the models
+I counted how many tests labeled flaky appeared in the first 50 reviews per project. I also reported precision at 50, the percentage of reviewed tests labeled flaky across all 1,200 reviews. I used the same review limit for the model, the runtime rule, and the expected result from random selection.
 
-I removed the CSV’s exported row index and checked for duplicate project and test IDs. Three fields were each missing for 273 tests. I kept those rows, filled the missing values using medians from the training data, and added flags for the missing entries. I scaled the numeric inputs for logistic regression. For the version that uses test names, I split names into words and gave more weight to words that were uncommon across names.
+## Results
 
-I compared two versions of logistic regression, a decision tree, and a random forest. I held one project out at a time. I tried different settings on the other 23 projects and used the selected model to rank the tests in the project I’d set aside. I counted how many known flaky tests made the first 50 reviews because that’s the limit I set for a release team. Every approach got the same 50 slots per project, for 1,200 reviews per approach.
+- **Flake rates differed sharply across projects.** The study labeled 811 tests flaky overall (3.65%). It found none in jimfs (0 of 212) and 116 of 187 in alluxio (62.03%).
+- **Longer tests were more often labeled flaky.** The median recorded runtime was 0.905 for flaky tests and 0.033 for the other tests. Of the 3,344 tests flagged for unusually long runtime, 9.99% were labeled flaky. The rate for the remaining tests was 2.52%.
+- **Three measurements had missing values.** Test length, assertion count, and covered-line count were each missing for 273 tests (1.23%). I kept those rows and filled the missing values during model training.
 
-## What made it onto the lists
+| Review strategy | Tests reviewed | Known flaky tests in the shortlist | Pooled precision at 50 |
+| --- | ---: | ---: | ---: |
+| Longest-running first | 1,200 | 229 | 19.08% |
+| Logistic regression | 1,200 | 202 | 16.83% |
+| Random selection (expected) | 1,200 | 104.53 | 8.71% |
 
-| How I ordered the list | Known flaky tests in the first 50 per project |
-| --- | ---: |
-| Longest-running tests first | **229** |
-| Logistic regression using test measurements and words from test names | 211 |
-| Logistic regression using test measurements alone | 196 |
-| Random forest | 183 |
-| Decision tree | 123 |
-| Random selection (expected) | 104.5 |
+For the same 1,200 reviews, the runtime rule put 27 more known flaky tests on the list than logistic regression. The model did better in 7 projects, tied in 11, and did worse in 6. That variation is worth keeping in view when I compare the next set of models. These counts tell me how the shortlists would have done on the study data. I’d need a live trial to find out whether they save engineering time.
 
-The runtime rule also led at review limits of 25 and 100. At 50, the best model did better in 7 projects, tied in 8, and did worse in 9. The difference could be substantial. It put 13 more known flaky tests on the list in `ambari` and 16 fewer in `alluxio`.
+## What changed since Module 16
 
-I recalculated the overall result 24 times, leaving out a different project each time. The runtime rule still led every time, by 2 to 31 tests. That helps explain my choice for this dataset. For a different codebase, I’d measure how the two lists compare before picking one to use regularly.
+I kept the question, dataset, and 50-test limit from the proposal. In this module I settled on holding out whole projects for evaluation and built the logistic regression baseline. In Module 24, I’ll compare the decision tree and ensemble models against both references and check whether words in test names improve the ranking.
 
-## Where the lists differed
+## Run the notebook
 
-The two lists shared 501 of their 1,200 picks. The model put 87 known flaky tests on its list that the runtime rule passed over. The runtime rule put 105 on its list that the model passed over. That’s where I’d focus a pilot. The two approaches surface different tests, and combining the complete lists would take more reviews.
+Open [the EDA and baseline notebook](assignment-20-1/flaky-test-eda.ipynb) to see the saved results. To rerun it, use Python 3.11 or 3.12 with JupyterLab, pandas, NumPy, Matplotlib, and scikit-learn. Run all cells. The notebook uses the local CSV when available. Otherwise it downloads the file from GitHub and checks that it matches the copy used here.
 
-## What I’d try on a release team
+[Word summary of findings](assignment-20-1/initial-report.docx)
 
-I’d build the first manual review queue from the runtimes the team already records. For a few releases, I’d also run the model alongside it. I’d review the same number of unique picks from each list and record how many investigations confirm an intermittent failure and how long they take. The study compares the lists at the same number of reviews. A pilot would compare them on engineering time as well.
 
-## Reproduce the results
+## Other modules
 
-Use Python 3.11 or 3.12. From the repository root:
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-mkdir -p data
-curl -fL \
-  https://raw.githubusercontent.com/AlshammariA/FlakeFlagger/main/flakiness-predicter/result/processed_data.csv \
-  -o data/processed_data.csv
-python final_evaluation.py
-jupyter lab
-```
-
-Open `final-analysis.ipynb` and run all cells. The final evaluation writes its result tables to `results/final/`. The earlier [Module 20.1 submission](assignment-20-1/) and [untuned model comparison](analysis.ipynb) show how the work developed.
+- [Module 11.1 — Used-car price analysis](https://github.com/nitishsinghneo/berkleyproject)
+- **Module 16 — Capstone proposal.** The proposal was submitted as text in the classroom.
+- [Module 24.1 — Final capstone report](https://github.com/nitishsinghneo/berkleyprojectcapstone24)
