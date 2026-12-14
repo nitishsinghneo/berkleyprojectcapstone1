@@ -1,6 +1,6 @@
 # Prioritizing flaky Java tests
 
-**Capstone Assignment 20.1 — Initial report and exploratory data analysis**
+**Initial report and exploratory data analysis**
 
 ## Research question
 
